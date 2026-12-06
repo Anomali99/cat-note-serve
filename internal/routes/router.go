@@ -11,10 +11,8 @@ import (
 )
 
 type Handlers struct {
-	Auth *handler.AuthHandler
-	// Nanti tinggal tambahkan modul berikutnya di sini:
-	// Menu *handler.MenuHandler
-	// Table *handler.TableHandler
+	Auth  *handler.AuthHandler
+	Table *handler.TableHandler
 }
 
 func SetupRouter(h Handlers, jwtSecret string) *chi.Mux {
@@ -32,6 +30,7 @@ func SetupRouter(h Handlers, jwtSecret string) *chi.Mux {
 		})
 
 		RegisterAuthRoutes(r, h.Auth, jwtSecret)
+		RegisterTableRoutes(r, h.Table, jwtSecret)
 	})
 
 	return r

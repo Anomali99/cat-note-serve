@@ -21,21 +21,28 @@ cat-note-serve/
 │   ├── config/
 │   │   └── db.go                # Inisialisasi SQLite & auto-migration
 │   ├── handler/
-│   │   └── auth_handler.go      # HTTP controller & respons JSON
+│   │   ├── auth_handler.go      # HTTP controller modul autentikasi
+│   │   └── table_handler.go     # HTTP controller modul master meja
 │   ├── middleware/
 │   │   └── auth_middleware.go   # Validasi JWT Bearer token
 │   ├── model/
-│   │   └── user.go              # Entitas database & DTO request/response
+│   │   ├── table.go             # Entitas & DTO request meja
+│   │   └── user.go              # Entitas & DTO request/response user
 │   ├── repository/
-│   │   └── user_repo.go         # Akses database & query SQL
+│   │   ├── table_repo.go        # Akses database & query SQL tabel tables
+│   │   └── user_repo.go         # Akses database & query SQL tabel users
 │   ├── routes/
 │   │   ├── router.go            # Router utama (/api)
-│   │   └── auth_route.go        # Sub-router modul autentikasi
+│   │   ├── auth_route.go        # Sub-router modul autentikasi
+│   │   └── table_route.go       # Sub-router modul master meja
 │   └── service/
-│       └── auth_service.go      # Logika bisnis, hashing, & pembuatan JWT
+│       ├── auth_service.go      # Logika bisnis, hashing, & pembuatan JWT
+│       └── table_service.go     # Validasi & logika bisnis master meja
 ├── migrations/
 │   ├── 000001_create_users_table.down.sql
-│   └── 000001_create_users_table.up.sql
+│   ├── 000001_create_users_table.up.sql
+│   ├── 000002_create_tables_table.down.sql
+│   └── 000002_create_tables_table.up.sql
 ├── .env
 ├── go.mod
 └── README.md
@@ -77,23 +84,33 @@ cat-note-serve/
 
 ### Health Check
 
-| Method | Endpoint      | Auth   | Deskripsi              |
-| :----- | :------------ | :----- | :--------------------- |
-| `GET`  | `/api/health` | Publik | Mengecek status server |
+| Method | Endpoint      | Auth   | Param | Request | Deskripsi              |
+| :----- | :------------ | :----- | :---- | :------ | :--------------------- |
+| `GET`  | `/api/health` | Publik | -     | -       | Mengecek status server |
 
 ### Autentikasi (`/api/auth`)
 
-| Method | Endpoint             | Auth         | Request                                 | Deskripsi                                                       |
-| :----- | :------------------- | :----------- | :-------------------------------------- | :-------------------------------------------------------------- |
-| `POST` | `/api/auth/register` | Publik       | name: str, username: str, password: str | Registrasi kasir baru (akun pertama otomatis berstatus `admin`) |
-| `POST` | `/api/auth/login`    | Publik       | username: str, password: str            | Login dan mendapatkan token JWT                                 |
-| `GET`  | `/api/auth/me`       | Bearer Token | -                                       | Mengambil profil kasir yang sedang login                        |
+| Method | Endpoint             | Auth         | Param | Request                                 | Deskripsi                                                       |
+| :----- | :------------------- | :----------- | :---- | :-------------------------------------- | :-------------------------------------------------------------- |
+| `POST` | `/api/auth/register` | Publik       | -     | name: str, username: str, password: str | Registrasi kasir baru (akun pertama otomatis berstatus `admin`) |
+| `POST` | `/api/auth/login`    | Publik       | -     | username: str, password: str            | Login dan mendapatkan token JWT                                 |
+| `GET`  | `/api/auth/me`       | Bearer Token | -     | -                                       | Mengambil profil kasir yang sedang login                        |
+
+### Master Meja (`/api/tables`)
+
+| Method   | Endpoint           | Auth         | Param   | Request                               | Deskripsi                                   |
+| :------- | :----------------- | :----------- | :------ | :------------------------------------ | :------------------------------------------ |
+| `GET`    | `/api/tables`      | Bearer Token | -       | -                                     | Mengambil seluruh daftar meja aktif         |
+| `POST`   | `/api/tables`      | Bearer Token | -       | name: str, capacity: int              | Menambahkan meja baru                       |
+| `GET`    | `/api/tables/{id}` | Bearer Token | id: int | -                                     | Mengambil detail meja berdasarkan ID        |
+| `PUT`    | `/api/tables/{id}` | Bearer Token | id: int | name: str, capacity: int, status: str | Memperbarui data atau status meja           |
+| `DELETE` | `/api/tables/{id}` | Bearer Token | id: int | -                                     | Menghapus meja secara lunak (_soft delete_) |
 
 ## Roadmap Pengembangan
 
 - [x] Fondasi proyek, konfigurasi SQLite, & auto-migration
 - [x] Modul Autentikasi (`users`, JWT middleware, register, login, profil)
-- [ ] Modul Master Meja (`tables`)
+- [x] Modul Master Meja (`tables`)
 - [ ] Modul Master Menu & Varian Opsi (`menus`, `menu_options`)
 - [ ] Modul Master Diskon (`discounts`)
 - [ ] Modul Transaksi & Detail Pesanan (`transactions`, `transaction_items`)

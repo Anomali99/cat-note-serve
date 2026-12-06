@@ -31,12 +31,18 @@ func main() {
 
 	// Dependency Injection
 	userRepo := repository.NewUserRepository(db)
+	tableRepo := repository.NewTableRepository(db)
+
 	authService := service.NewAuthService(userRepo, jwtSecret, jwtHours)
+	tableService := service.NewTableService(tableRepo)
+
 	authHandler := handler.NewAuthHandler(authService)
+	tableHandler := handler.NewTableHandler(tableService)
 
 	// Setup Modular Router
 	r := routes.SetupRouter(routes.Handlers{
-		Auth: authHandler,
+		Auth:  authHandler,
+		Table: tableHandler,
 	}, jwtSecret)
 
 	log.Printf("Cat-Note-Serve running on http://localhost:%s", port)
